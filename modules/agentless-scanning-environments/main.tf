@@ -89,7 +89,7 @@ resource "aws_subnet" "db_subnet_b" {
 
 resource "aws_db_subnet_group" "db_subnet_group" {
   count       = local.is_host_account ? 1 : 0
-  name        = "${var.deployment_name}-db-subnet-group-${var.use_custom_vpc ? var.region_vpc_config.vpc : aws_vpc.vpc[0].id}"
+  name        = "${local.subnet_group_prefix}${var.deployment_name}-db-subnet-group-${var.use_custom_vpc ? var.region_vpc_config.vpc : aws_vpc.vpc[0].id}${local.subnet_group_suffix}"
   description = "CrowdStrike Security DB subnet group"
   subnet_ids = var.use_custom_vpc ? [
     data.aws_subnet.custom_db_subnet_a[0].id,
@@ -112,7 +112,7 @@ resource "aws_db_subnet_group" "db_subnet_group" {
 
 resource "aws_redshift_subnet_group" "redshift_subnet_group" {
   count       = local.is_host_account ? 1 : 0
-  name        = "${var.deployment_name}-redshift-subnet-group-${var.use_custom_vpc ? var.region_vpc_config.vpc : aws_vpc.vpc[0].id}"
+  name        = "${local.subnet_group_prefix}${var.deployment_name}-redshift-subnet-group-${var.use_custom_vpc ? var.region_vpc_config.vpc : aws_vpc.vpc[0].id}${local.subnet_group_suffix}"
   description = "CrowdStrike Security Redshift subnet group"
   subnet_ids = var.use_custom_vpc ? [
     data.aws_subnet.custom_db_subnet_a[0].id,

@@ -25,4 +25,9 @@ locals {
   resource_suffix            = var.agentless_use_resource_affixes ? var.resource_suffix : ""
   kms_alias_name             = "alias/${local.resource_prefix}CrowdStrikeAgentlessScanningKey${local.resource_suffix}"
   environment_parameter_name = "/CrowdStrike/AgentlessScanning/${local.resource_prefix}Environment${local.resource_suffix}"
+
+  # RDS and Redshift subnet group names are lowercase, and Redshift allows only letters, digits and hyphens.
+  # The affixes keep the names of registrations sharing a custom VPC apart
+  subnet_group_prefix = lower(replace(local.resource_prefix, "_", "-"))
+  subnet_group_suffix = lower(replace(local.resource_suffix, "_", "-"))
 }

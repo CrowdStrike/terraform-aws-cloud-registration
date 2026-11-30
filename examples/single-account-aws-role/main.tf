@@ -16,10 +16,12 @@ locals {
   agentless_scanning_custom_vpc_resources_map = var.agentless_scanning_custom_vpc_resources_map
 
   # customizations
-  resource_prefix       = "cs-"
-  resource_suffix       = "-cspm"
-  custom_role_name      = "${local.resource_prefix}reader-role${local.resource_suffix}"
-  eventbridge_role_name = "eventbridge-role"
+  resource_prefix  = "cs-"
+  resource_suffix  = "-cspm"
+  custom_role_name = "${local.resource_prefix}reader-role${local.resource_suffix}"
+  # Optional: CrowdStrike keeps a chosen integration role name as given. It assigns the scanner role name
+  agentless_scanning_role_name = "${local.resource_prefix}agentless-scanning-integration${local.resource_suffix}"
+  eventbridge_role_name        = "eventbridge-role"
   tags = {
     DeployedBy = var.me
     Product    = "FalconCloudSecurity"
@@ -55,11 +57,13 @@ resource "crowdstrike_cloud_aws_account" "this" {
   }
 
   dspm = {
-    enabled = local.enable_dspm
+    enabled   = local.enable_dspm
+    role_name = local.agentless_scanning_role_name
   }
 
   vulnerability_scanning = {
-    enabled = local.enable_vulnerability_scanning
+    enabled   = local.enable_vulnerability_scanning
+    role_name = local.agentless_scanning_role_name
   }
 
   provider = crowdstrike
