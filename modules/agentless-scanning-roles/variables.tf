@@ -189,3 +189,22 @@ variable "falcon_client_secret_wo_version" {
   default     = null
   description = "Set to use falcon_client_secret_wo, and change it whenever that secret changes, so the copies in AWS Secrets Manager are updated."
 }
+
+variable "agentless_use_resource_affixes" {
+  description = "Add resource_prefix and resource_suffix to the agentless scanning resource names and SSM parameter paths. Set by CrowdStrike for new registrations; changing it replaces the named resources"
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
+variable "resource_prefix" {
+  description = "The prefix added to the agentless scanning resource names when agentless_use_resource_affixes is true"
+  type        = string
+  default     = ""
+}
+
+variable "resource_suffix" {
+  description = "The suffix added to the agentless scanning resource names when agentless_use_resource_affixes is true"
+  type        = string
+  default     = ""
+}
