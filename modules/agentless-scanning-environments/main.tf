@@ -6,14 +6,15 @@ data "aws_availability_zones" "available" {
   state = "available"
 }
 
-# Data sources for custom VPC DB subnets (needed for subnet groups)
+# Data sources for custom VPC DB subnets (needed for subnet groups, which only the host account creates).
+# The subnets belong to the host account, so they cannot be looked up from a target account
 data "aws_subnet" "custom_db_subnet_a" {
-  count = var.use_custom_vpc ? 1 : 0
+  count = local.is_host_account && var.use_custom_vpc ? 1 : 0
   id    = var.region_vpc_config.db_subnet_a
 }
 
 data "aws_subnet" "custom_db_subnet_b" {
-  count = var.use_custom_vpc ? 1 : 0
+  count = local.is_host_account && var.use_custom_vpc ? 1 : 0
   id    = var.region_vpc_config.db_subnet_b
 }
 
