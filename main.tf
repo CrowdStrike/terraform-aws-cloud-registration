@@ -79,6 +79,9 @@ locals {
   iam_role_name          = coalesce(var.iam_role_name, local.account.iam_role_name)
   eventbus_arn           = local.is_gov_commercial ? "" : coalesce(var.eventbus_arn, local.account.eventbus_arn)
   cloudtrail_bucket_name = "" # DEPRECATED: CrowdStrike no longer provisions CloudTrail resources
+
+  # The registration setting is the source of truth; the variable only overrides it. try() keeps older provider versions working.
+  ingest_readonly_events = coalesce(var.ingest_readonly_events, try(local.account.ingest_readonly_events, null), false)
 }
 
 # The region and account overrides above exist so count expressions resolve at plan time, which
@@ -164,6 +167,7 @@ module "realtime_visibility" {
   resource_suffix         = var.resource_suffix
   tags                    = var.tags
   # S3 Log Ingestion Variables
+  ingest_readonly_events         = local.ingest_readonly_events
   log_ingestion_method           = var.log_ingestion_method
   log_ingestion_s3_bucket_name   = var.log_ingestion_s3_bucket_name
   log_ingestion_sns_topic_arn    = var.log_ingestion_sns_topic_arn
