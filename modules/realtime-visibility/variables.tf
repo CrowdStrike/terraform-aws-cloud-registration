@@ -104,6 +104,12 @@ variable "tags" {
   default     = {}
 }
 
+variable "ingest_readonly_events" {
+  type        = bool
+  default     = false
+  description = "When true (EventBridge method only), the account forwards more read-only CloudTrail management events to CrowdStrike: all read-only events from an allowlisted set of services, and named Describe, Get and List events from a second set. Read-only events from other services are forwarded as when false. This increases EventBridge delivery volume. Creates four extra rules, so the resource prefix plus suffix must stay within 28 characters. When false, the previous behavior is kept."
+}
+
 # S3 Log Ingestion Variables
 variable "log_ingestion_method" {
   type        = string
