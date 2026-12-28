@@ -636,7 +636,9 @@ resource "aws_cloudwatch_event_rule" "ro" {
   count         = local.use_eventbridge_method && var.create_rules ? 1 : 0
   name          = local.ro_rule_name
   event_pattern = local.ro_event_pattern
-  state         = "ENABLED"
+  # Pinned to ENABLED only when opted in, so it never receives the Describe/Get/List events the extra rules forward.
+  # Left unset when opted out, as before, so a rule paused by hand stays paused.
+  state = var.ingest_readonly_events ? "ENABLED" : null
 }
 
 resource "aws_cloudwatch_event_target" "ro" {
