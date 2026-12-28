@@ -80,8 +80,9 @@ locals {
   eventbus_arn           = local.is_gov_commercial ? "" : coalesce(var.eventbus_arn, local.account.eventbus_arn)
   cloudtrail_bucket_name = "" # DEPRECATED: CrowdStrike no longer provisions CloudTrail resources
 
-  # The registration setting is the source of truth; the variable only overrides it. try() keeps older provider versions working.
-  ingest_readonly_events = coalesce(var.ingest_readonly_events, try(local.account.ingest_readonly_events, null), false)
+  # Read from the variable only, not the account data source: the data source is read at apply when the module call has
+  # a depends_on, which would leave the rule counts unknown at plan time.
+  ingest_readonly_events = var.ingest_readonly_events
 }
 
 # The region and account overrides above exist so count expressions resolve at plan time, which
