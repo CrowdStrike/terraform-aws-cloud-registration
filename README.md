@@ -140,6 +140,7 @@ locals {
   agentless_scanning_regions    = ["us-east-1", "us-east-2"]
   use_existing_cloudtrail       = true
   log_ingestion_method          = "eventbridge"
+  ingest_readonly_events        = false
 }
 
 provider "crowdstrike" {
@@ -168,6 +169,7 @@ resource "crowdstrike_cloud_aws_account" "this" {
     cloudtrail_region       = local.primary_region
     use_existing_cloudtrail = local.use_existing_cloudtrail
     log_ingestion_method    = local.log_ingestion_method
+    ingest_readonly_events  = local.ingest_readonly_events
   }
 
   idp = {
@@ -206,6 +208,7 @@ module "fcs_account_onboarding" {
   external_id                  = crowdstrike_cloud_aws_account.this.external_id
   intermediate_role_arn        = crowdstrike_cloud_aws_account.this.intermediate_role_arn
   eventbus_arn                 = crowdstrike_cloud_aws_account.this.eventbus_arn
+  ingest_readonly_events       = crowdstrike_cloud_aws_account.this.realtime_visibility.ingest_readonly_events
   agentless_scanning_role_name = crowdstrike_cloud_aws_account.this.agentless_scanning_role_name
   cloudtrail_bucket_name       = crowdstrike_cloud_aws_account.this.cloudtrail_bucket_name
 
@@ -243,6 +246,7 @@ module "fcs_account_us_east_2" {
   external_id                                   = crowdstrike_cloud_aws_account.this.external_id
   intermediate_role_arn                         = crowdstrike_cloud_aws_account.this.intermediate_role_arn
   eventbus_arn                                  = crowdstrike_cloud_aws_account.this.eventbus_arn
+  ingest_readonly_events                        = crowdstrike_cloud_aws_account.this.realtime_visibility.ingest_readonly_events
   agentless_scanning_role_name                  = crowdstrike_cloud_aws_account.this.agentless_scanning_role_name
   cloudtrail_bucket_name                        = crowdstrike_cloud_aws_account.this.cloudtrail_bucket_name
   agentless_scanning_integration_role_unique_id = module.fcs_account_onboarding.integration_role_unique_id
