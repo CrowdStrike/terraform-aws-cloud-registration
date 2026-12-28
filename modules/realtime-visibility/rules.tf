@@ -98,6 +98,11 @@ locals {
     "detail" = {
       "readOnly"    = [true]
       "eventSource" = local.ro_all_event_sources
+      "eventName" = [
+        {
+          "anything-but" = ["Decrypt", "GenerateDataKey"]
+        }
+      ]
     }
   })
 
