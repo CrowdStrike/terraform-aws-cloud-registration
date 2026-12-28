@@ -140,6 +140,7 @@ locals {
   agentless_scanning_regions    = ["us-east-1", "us-east-2"]
   use_existing_cloudtrail       = true
   log_ingestion_method          = "eventbridge"
+  ingest_readonly_events        = false
 }
 
 provider "crowdstrike" {
@@ -168,6 +169,7 @@ resource "crowdstrike_cloud_aws_account" "this" {
     cloudtrail_region       = local.primary_region
     use_existing_cloudtrail = local.use_existing_cloudtrail
     log_ingestion_method    = local.log_ingestion_method
+    ingest_readonly_events  = local.ingest_readonly_events
   }
 
   idp = {
@@ -206,6 +208,7 @@ module "fcs_account_onboarding" {
   external_id                  = crowdstrike_cloud_aws_account.this.external_id
   intermediate_role_arn        = crowdstrike_cloud_aws_account.this.intermediate_role_arn
   eventbus_arn                 = crowdstrike_cloud_aws_account.this.eventbus_arn
+  ingest_readonly_events       = crowdstrike_cloud_aws_account.this.realtime_visibility.ingest_readonly_events
   agentless_scanning_role_name = crowdstrike_cloud_aws_account.this.agentless_scanning_role_name
   cloudtrail_bucket_name       = crowdstrike_cloud_aws_account.this.cloudtrail_bucket_name
 
@@ -243,6 +246,7 @@ module "fcs_account_us_east_2" {
   external_id                                   = crowdstrike_cloud_aws_account.this.external_id
   intermediate_role_arn                         = crowdstrike_cloud_aws_account.this.intermediate_role_arn
   eventbus_arn                                  = crowdstrike_cloud_aws_account.this.eventbus_arn
+  ingest_readonly_events                        = crowdstrike_cloud_aws_account.this.realtime_visibility.ingest_readonly_events
   agentless_scanning_role_name                  = crowdstrike_cloud_aws_account.this.agentless_scanning_role_name
   cloudtrail_bucket_name                        = crowdstrike_cloud_aws_account.this.cloudtrail_bucket_name
   agentless_scanning_integration_role_unique_id = module.fcs_account_onboarding.integration_role_unique_id
@@ -312,6 +316,7 @@ module "fcs_account_us_east_2" {
 | <a name="input_falcon_client_id"></a> [falcon\_client\_id](#input\_falcon\_client\_id) | Falcon API Client ID | `string` | n/a | yes |
 | <a name="input_falcon_client_secret"></a> [falcon\_client\_secret](#input\_falcon\_client\_secret) | Falcon API Client Secret | `string` | n/a | yes |
 | <a name="input_iam_role_name"></a> [iam\_role\_name](#input\_iam\_role\_name) | The name of the reader role | `string` | `""` | no |
+| <a name="input_ingest_readonly_events"></a> [ingest\_readonly\_events](#input\_ingest\_readonly\_events) | Whether the account forwards more read-only CloudTrail management events to CrowdStrike (EventBridge method only): all read-only events from an allowlisted set of services, and named Describe, Get and List events from a second set. Read-only events from other services are forwarded as when false. Pass crowdstrike\_cloud\_aws\_account.realtime\_visibility.ingest\_readonly\_events so the rules match the registration. This increases EventBridge delivery volume. When enabled, four extra rules are created, so the resource prefix plus suffix must stay within 28 characters. | `bool` | `false` | no |
 | <a name="input_intermediate_role_arn"></a> [intermediate\_role\_arn](#input\_intermediate\_role\_arn) | The intermediate role that is allowed to assume the reader role | `string` | `""` | no |
 | <a name="input_is_gov"></a> [is\_gov](#input\_is\_gov) | Set to true if you are deploying in gov Falcon | `bool` | `false` | no |
 | <a name="input_is_primary_region"></a> [is\_primary\_region](#input\_is\_primary\_region) | Explicit override for primary-region detection. Prefer setting 'region' instead, which lets the module derive this. Provided for callers that want to gate global resources directly. When null, derived by comparing the region against primary\_region. | `bool` | `null` | no |

@@ -79,6 +79,10 @@ locals {
   iam_role_name          = coalesce(var.iam_role_name, local.account.iam_role_name)
   eventbus_arn           = local.is_gov_commercial ? "" : coalesce(var.eventbus_arn, local.account.eventbus_arn)
   cloudtrail_bucket_name = "" # DEPRECATED: CrowdStrike no longer provisions CloudTrail resources
+
+  # Read from the variable only, not the account data source: the data source is read at apply when the module call has
+  # a depends_on, which would leave the rule counts unknown at plan time.
+  ingest_readonly_events = var.ingest_readonly_events
 }
 
 # The region and account overrides above exist so count expressions resolve at plan time, which
@@ -164,6 +168,7 @@ module "realtime_visibility" {
   resource_suffix         = var.resource_suffix
   tags                    = var.tags
   # S3 Log Ingestion Variables
+  ingest_readonly_events         = local.ingest_readonly_events
   log_ingestion_method           = var.log_ingestion_method
   log_ingestion_s3_bucket_name   = var.log_ingestion_s3_bucket_name
   log_ingestion_sns_topic_arn    = var.log_ingestion_sns_topic_arn

@@ -369,6 +369,13 @@ variable "agentless_scanning_host_scanner_role_name" {
   }
 }
 
+variable "ingest_readonly_events" {
+  type        = bool
+  default     = false
+  nullable    = false
+  description = "Whether the account forwards more read-only CloudTrail management events to CrowdStrike (EventBridge method only): all read-only events from an allowlisted set of services, and named Describe, Get and List events from a second set. Read-only events from other services are forwarded as when false. Pass crowdstrike_cloud_aws_account.realtime_visibility.ingest_readonly_events so the rules match the registration. This increases EventBridge delivery volume. When enabled, four extra rules are created, so the resource prefix plus suffix must stay within 28 characters."
+}
+
 # S3 Log Ingestion Variables
 variable "log_ingestion_method" {
   type        = string
