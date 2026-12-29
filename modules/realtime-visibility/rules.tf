@@ -98,12 +98,31 @@ locals {
     "detail" = {
       "readOnly"    = [true]
       "eventSource" = local.ro_all_event_sources
-      "eventName" = [
-        {
-          "anything-but" = ["Decrypt", "GenerateDataKey"]
-        }
-      ]
     }
+    # Excludes the high-volume kms crypto calls Decrypt and GenerateDataKey, and AssumeRole calls that an AWS service makes with its own identity.
+    "$or" = [
+      {
+        "detail" = {
+          "eventName" = [
+            {
+              "anything-but" = ["Decrypt", "GenerateDataKey", "AssumeRole"]
+            }
+          ]
+        }
+      },
+      {
+        "detail" = {
+          "eventName" = ["AssumeRole"]
+          "userIdentity" = {
+            "type" = [
+              {
+                "anything-but" = ["AWSService"]
+              }
+            ]
+          }
+        }
+      }
+    ]
   })
 
   # Matches read-only events from every service outside ro_all_event_sources, except a few high-volume event names.
