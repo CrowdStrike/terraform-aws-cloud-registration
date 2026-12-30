@@ -133,12 +133,14 @@ resource "aws_iam_role_policy" "orchestrator" {
 resource "aws_cloudwatch_log_group" "crowdstrike_sensor_management" {
   name              = "/aws/lambda/${local.lambda_name}"
   retention_in_days = 1
+  tags              = var.tags
 }
 
 resource "aws_secretsmanager_secret" "this" {
   name                    = "/CrowdStrike/CSPM/SensorManagement/${var.resource_prefix}FalconAPICredentials${var.resource_suffix}"
   description             = "Falcon API credentials. Used by the 1-Click sensor management orchestrator"
   recovery_window_in_days = 0
+  tags                    = var.tags
 }
 
 resource "aws_secretsmanager_secret_version" "this" {
@@ -163,6 +165,7 @@ resource "aws_lambda_function" "this" {
   memory_size   = 128
   timeout       = 900
   package_type  = "Zip"
+  tags          = var.tags
 
   s3_bucket        = local.lambda_s3_bucket
   s3_key           = local.lambda_s3_key
